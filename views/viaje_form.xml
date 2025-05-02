@@ -1,0 +1,90 @@
+<odoo>
+    <record id="view_viaje_form" model="ir.ui.view">
+        <field name="name">viaje.form</field>
+        <field name="model">gestion.viaje</field>
+        <field name="arch" type="xml">
+            <form string="Gestión de Viajes">
+            <field name="estado_viaje" widget="statusbar" statusbar_visible="borrador,asignado,en_curso,finalizado"/>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="cliente_id"/>
+                            <field name="fecha_creacion" readonly="1"/>
+                            <field name="fecha_salida"/>
+                            <field name="fecha_llegada"/>
+                        </group>
+                        <group>
+                            <field name="vehiculo_id"/>
+                            <field name="placa_vehiculo" readonly="1"/>
+                            <field name="tipo_vehiculo" readonly="1"/>
+                            <field name="nro_Vehiculo" readonly="1"/>
+                            <field name="chofer_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <!-- <field name="zona_region_ids" widget="many2many_tags"/>
+                        <field name="punto_partida_id"/> -->
+                        <field name="comentarios"/>
+                    </group>
+                    <notebook>
+                            <page string="Destinos">
+                                <!-- <field name="destination_ids" context="{'default_travel_id': id}">
+                                    <tree editable="bottom">
+                                        <field name="destination_point_id"/>
+                                        <field name="product_weight"/>
+                                        <field name="distance_km"/>
+                                        <field name="price"/>
+                                        <field name="price_ref"/>
+                                        <field name="subtotal" readonly="1"/>
+                                        <field name="subtotal_ref" readonly="1"/>
+                                    </tree>
+                                </field> -->
+                            </page>
+                            <page string="Gastos">
+                                <!-- <field name="expense_ids" context="{'default_travel_id': id}">
+                                    <tree editable="bottom">
+                                        <field name="expense_type_id"/>
+                                        <field name="label"/>
+                                        <field name="quantity"/>
+                                        <field name="price"/>
+                                        <field name="price_ref"/>
+                                        <field name="subtotal" readonly="1"/>
+                                        <field name="subtotal_ref" readonly="1"/>
+                                    </tree>
+                                </field> -->
+                            </page>
+                            <page string="Información del Vehículo">
+                                <!-- <field name="vehicle_info_ids" context="{'default_travel_id': id}">
+                                    <tree editable="bottom">
+                                        <field name="vehicle_id"/>
+                                        <field name="plate" readonly="1"/>
+                                        <field name="number" readonly="1"/>
+                                        <field name="vehicle_type" readonly="1"/>
+                                        <field name="km_departure"/>
+                                        <field name="km_arrival"/>
+                                        <field name="fuel_out"/>
+                                        <field name="fuel_in"/>
+                                        <field name="fuel_load"/>
+                                        <field name="fuel_expense" readonly="1"/>
+                                    </tree>
+                                </field> -->
+                            </page>
+                            <page string="Lista de Chequeo">
+                                <!-- <field name="checklist_ids" context="{'default_travel_id': id}">
+                                    <tree editable="bottom">
+                                        <field name="complete_load"/>
+                                        <field name="optimal_vehicle_condition"/>
+                                        <field name="tire_condition"/>
+                                        <field name="correct_documents"/>
+                                        <field name="approved_perdiem"/>
+                                        <field name="scale_confirmed"/>
+                                    </tree>
+                                </field> -->
+                            </page>
+                        </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

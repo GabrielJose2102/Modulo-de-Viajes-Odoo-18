@@ -1,0 +1,19 @@
+<odoo>
+
+    <!-- Acción -->
+    <record id="action_viaje" model="ir.actions.act_window">
+        <field name="name">Viajes</field>
+        <field name="res_model">gestion.viaje</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menú raíz -->
+    <menuitem id="menu_viaje_root" name="Viajes" sequence="10"/>
+
+    <!-- Submenú con acción -->
+    <menuitem id="menu_viaje" name="Gestión de Viajes"
+              parent="menu_viaje_root" action="action_viaje" sequence="10"/>
+    
+    <!-- Nuevo submenú -->
+    <!-- <menuitem id="menu_viaje_reportes" name="Reportes de Viajes" parent="menu_viaje_root" sequence="10"/> -->
+</odoo>
