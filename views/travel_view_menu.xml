@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Acción -->
+    <record id="action_travel" model="ir.actions.act_window">
+        <field name="name">Viajes</field>
+        <field name="res_model">gestion.viaje</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_travel_list"/> 
+    </record>
+
+    <!-- Acción para Crear Viaje -->
+    <record id="action_create_travel" model="ir.actions.act_window">
+        <field name="name">Crear Viaje</field>
+        <field name="res_model">gestion.viaje</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Acción para Crear Viaje -->
+    <record id="action_end_travel" model="ir.actions.act_window">
+        <field name="name">Despacho y Recepción</field>
+        <field name="res_model">gestion.viaje</field>
+        <field name="view_mode">kanban</field>
+        <field name="target">current</field>
+        <field name="view_id" ref="view_travel_end_kanban"/>
+        <field name="domain">[('estado_viaje', 'in', ['en_transito', 'espera_salida'])]</field>
+    </record>
+    
+
+
+    <!-- Acción para Historial de Localizaciones -->
+    <record id="action_location" model="ir.actions.act_window">
+        <field name="name">Localizaciones</field>
+        <field name="res_model">gestion.ubicacion</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+     <!-- Acción para Crear Localizaciones -->
+    <record id="action_create_location" model="ir.actions.act_window">
+        <field name="name">Localizaciones</field>
+        <field name="res_model">gestion.ubicacion</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <!-- Acción para Crear Combustible y Kilometraje -->
+     <record id="action_create_fuel" model="ir.actions.act_window">
+        <field name="name">Gestión de Vehiculos</field>
+        <field name="res_model">fuel.control</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+    
+    <record id="action_fuel_records" model="ir.actions.act_window">
+        <field name="name">Registros de Combustible y Kilometraje</field>
+        <field name="res_model">fuel.control</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Acción para Incentivos de choferes -->
+    <record id="action_incentive" model="ir.actions.act_window">
+        <field name="name">Incentivos</field>
+        <field name="res_model">gestion.incentivo</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un nuevo incentivo
+            </p>
+            <p>
+                Configure los incentivos para los conductores basados en kilómetros recorridos.
+            </p>
+        </field>
+    </record>
+
+    <!-- Acción de Ventana -->
+    <record id="action_create_incentive" model="ir.actions.act_window">
+        <field name="name">Crear Incentivos</field>
+        <field name="res_model">gestion.incentivo</field>
+        <field name="view_mode">form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un nuevo incentivo
+            </p>
+            <p>
+                Configure los incentivos para los conductores basados en kilómetros recorridos.
+            </p>
+        </field>
+    </record>
+
+    <!-- Acción para Puntos de Destino -->
+    <!-- <record id="action_point_delivery" model="ir.actions.act_window">
+        <field name="name">Puntos de Destino</field>
+        <field name="res_model">gestion.ubicacion</field>
+        <field name="view_mode">list,form</field>
+    </record> -->
+
+
+
+
+    <!-- Menú raíz -->
+    <menuitem id="menu_travel_root" name="Viajes" sequence="10" web_icon="travels_management,static/description/icon.png"/>
+
+    <!-- Menú secundarios -->
+
+    <!-- Submenú principal -->
+    <menuitem id="menu_travel" name="Gestion de Viajes"
+              parent="menu_travel_root" action="action_travel" sequence="10"/>
+
+    <!-- Submenú Destinos -->
+    <menuitem id="menu_locations" name="Ubicaciones"
+              parent="menu_travel_root" action="action_location" sequence="20"/>
+
+    <!-- Submenú Combustible -->
+    <menuitem id="menu_fuel" name="Control de Combustible y Kilometraje" 
+              parent="menu_travel_root" action="action_fuel_records" sequence="30"/>
+
+    <!-- Submenú Incentivos -->
+    <menuitem id="menu_incentive" name="Incentivos"
+              parent="menu_travel_root" action="action_incentive" sequence="40"/>
+
+
+    <!-- Submenú secundarios -->
+
+    <!-- Nuevos submenús Gestion de Viajes -->
+    <menuitem id="menu_create_travel" name="Crear Viaje"
+              parent="menu_travel" action="action_create_travel" sequence="20"/>
+    <menuitem id="menu_history_travel" name="Historial de Viajes"
+              parent="menu_travel" action="action_travel" sequence="30"/>
+    <menuitem id="menu_end_travel" name="Despacho y Recepción"
+              parent="menu_travel" action="action_end_travel" sequence="40"/>
+
+
+<!-- Nuevos submenús Ubicaciones -->
+    <menuitem id="menu_point_exit" name="Crear localización"
+              parent="menu_locations" action="action_create_location" sequence="20"/>
+    <menuitem id="menu_point_delivery" name="Localizaciones"
+              parent="menu_locations" action="action_location" sequence="30"/>
+
+
+<!-- Nuevos submenús Combustible -->
+    <!-- <menuitem id="menu_register_fuel" name="Gestion de Vehiculos"
+              parent="menu_fuel" action="action_create_fuel" sequence="20"/> -->
+    <menuitem id="menu_fuel_records" name="Registros de Combustible y Kilometraje"
+              parent="menu_fuel" action="action_fuel_records" sequence="30"/>
+
+    <!-- Nuevos submenús Incentivos -->
+    <menuitem id="menu_create_incentive" name="Crear Incentivo"
+              parent="menu_incentive" action="action_create_incentive" sequence="20"/>
+    <menuitem id="menu_incentive_list" name="Lista de Incentivos"
+              parent="menu_incentive" action="action_incentive" sequence="30"/>
+</odoo>

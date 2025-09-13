@@ -1,0 +1,32 @@
+<odoo>
+    <record id="view_fuel_control_list" model="ir.ui.view">
+        <field name="name">fuel.control.tree</field>
+        <field name="model">fuel.control</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                    <field name="name"/>
+                    <field name="vehicle_plate"/>
+                    <field name="vehicle_number"/>
+                    <field name="travel_name"/>
+                    <field name="travel_status"/>
+                    <field name="nro_vehiculo"/>
+                    <field name="chofer"/>
+                    <field name="fecha_salida"/>
+                    <field name="fecha_llegada"/>
+                    <field name="destino_viaje"/>
+                    <field name="start_km"/>
+                    <field name="end_km"/>
+                    <field name="fuel_start_liters"/>
+                    <field name="fuel_end_liters"/>
+                    <field name="litros_estimados"/>
+                    <field name="fuel_load"/>
+                    <field name="price_per_liter"/>
+                    <field name="description_fuel_load"/>
+                    <field name="fuel_consumption"/>
+                    <field name="distance_traveled"/>
+                    <field name="total_fuel_cost"/>
+                    <field name="diferencia_consumo"/>
+            </list>
+        </field>
+    </record>
+</odoo>

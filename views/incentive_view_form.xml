@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de Formulario -->
+    <record id="view_incentive_form" model="ir.ui.view">
+        <field name="name">gestion.incentivo.form</field>
+        <field name="model">gestion.incentivo</field>
+        <field name="arch" type="xml">
+            <form string="Incentivos">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="type_vehicle"/>
+                            <field name="category"/>
+                            <field name="account_id"/>
+                        </group>
+                        <group>
+                            <field name="km_min_incentive"/>
+                            <field name="km_max_incentive"/>
+                            <field name="amount_incentive"/>
+                            <field name="currency_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Descripción">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Aquí va el chatter -->
+                <chatter reload_on_follower="True"/>
+                
+            </form>
+        </field>
+    </record>
+</odoo> 

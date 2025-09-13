@@ -1,0 +1,49 @@
+<odoo>
+    <record id="view_travel_end_kanban" model="ir.ui.view">
+        <field name="name">travel.end.kanban</field>
+        <field name="model">gestion.viaje</field>
+        <field name="arch" type="xml">
+            <kanban create="false" class="o_kanban_small_column">
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record">
+                            
+
+                            <t t-if="record.estado_viaje and record.estado_viaje.raw_value == 'en_transito'">
+                                <div class="">
+                                    <strong><field name="name"/></strong>
+                                    <div class="fs-2"><field name="vehiculo_id" invisible="1"/></div>
+                                    <div class="fs-2">Nro Vehículo: <field name="vehicle_number"/></div>
+                                    <div>Placa: <field name="placa_vehiculo"/></div>
+                                    <!-- <div>Categoria: <field name="tipo_vehiculo"/></div> -->
+                                    <div>Chofer: <field name="chofer_id"/></div>
+                                    <div><field name="estado_viaje"/></div>
+                                </div>
+
+                                <button type="object" name="action_confirm_arrival" style="color: #000 !important;" class="btn bg-warning btn-sm text-dark">
+                                    Finalizar Viaje
+                                </button>
+                            </t>
+
+                            <t t-if="record.estado_viaje and record.estado_viaje.raw_value == 'espera_salida'">
+                                <div class="">
+                                    <strong><field name="name"/></strong>
+                                    <div class="fs-2"><field name="vehiculo_id" invisible="1"/></div>
+                                    <div class="fs-2">Nro Vehículo: <field name="vehicle_number"/></div>
+                                    <div>Placa: <field name="placa_vehiculo"/></div>
+                                    <!-- <div>Categoria: <field name="tipo_vehiculo"/></div> -->
+                                    <div>Chofer: <field name="chofer_id"/></div>
+                                    <div><field name="estado_viaje"/></div>
+                                </div>
+                                <button type="object" name="action_confirm_exit" style="color: #000 !important;" class="btn bg-success btn-sm text-dark">
+                                    Confirmar Salida
+                                </button>
+                            </t>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+
+        </field>
+    </record>
+</odoo>

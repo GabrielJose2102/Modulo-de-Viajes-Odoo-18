@@ -1,0 +1,55 @@
+<odoo>
+  <template id="reporte_viajes_lista_template">
+    <t t-call="web.html_container">
+      <t t-call="web.external_layout">
+        <div class="page">
+          <h2 style="text-align:center;">Listado de Viajes</h2>
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Cliente</th>
+                <th>Vehículo</th>
+                <th>Placa</th>
+                <th>Tipo</th>
+                <th># Vehículo</th>
+                <th>Chofer</th>
+                <th>Salida</th>
+                <th>Llegada</th>
+                <th>Estado</th>
+                <th>Creado</th>
+                <th>Destino</th>
+                <th>Producto</th>
+                <th>Incentivo</th>
+                <th>Gastos</th>
+                <th>Utilidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <t t-foreach="docs" t-as="doc">
+                <tr>
+                  <td><t t-esc="doc.name"/></td>
+                  <td><t t-esc="doc.cliente_id.name"/></td>
+                  <td><t t-esc="doc.vehiculo_id.name"/></td>
+                  <td><t t-esc="doc.placa_vehiculo"/></td>
+                  <td><t t-esc="doc.tipo_vehiculo"/></td>
+                  <td><t t-esc="doc.vehicle_number"/></td>
+                  <td><t t-esc="doc.chofer_id.name"/></td>
+                  <td><t t-esc="doc.fecha_salida"/></td>
+                  <td><t t-esc="doc.fecha_llegada"/></td>
+                  <td><t t-esc="doc.estado_viaje"/></td>
+                  <td><t t-esc="doc.fecha_creacion"/></td>
+                  <td><t t-esc="doc.destination_total"/></td>
+                  <td><t t-esc="doc.product_total"/></td>
+                  <td><t t-esc="doc.incentive_total"/></td>
+                  <td><t t-esc="doc.expense_total"/></td>
+                  <td><t t-esc="doc.travel_utility"/></td>
+                </tr>
+              </t>
+            </tbody>
+          </table>
+        </div>
+      </t>
+    </t>
+  </template>
+</odoo>

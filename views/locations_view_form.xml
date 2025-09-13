@@ -1,0 +1,58 @@
+<odoo>
+
+    <record id="view_location_form" model="ir.ui.view">
+        <field name="name">location_form</field>
+        <field name="model">gestion.ubicacion</field>
+        <field name="arch" type="xml">
+            <form string="location">
+               <header>
+                    <!-- <button name="open_osm_map" type="object" string="Ver en OSM" class="btn-secondary"/> -->
+                </header>
+
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="Nombre de la ubicación"/>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="address" placeholder="Dirección"/>
+                            <field name="account_id" placeholder="Cuenta Contable"/>
+                            <field name="type_location" placeholder="Tipo de ubicación"/>
+                        </group>
+                        <group>
+                            <field name="city" placeholder="Ciudad"/>
+                            <field name="state" placeholder="Estado"/>
+                            <field name="country" placeholder="País"/>
+                            <field name="km_distance" placeholder="Unidad de Distancia"/>
+                            <field name="Km_round_trip" placeholder="Unidad de Distancia"/>
+                            <field name="destination_price_cellar" placeholder="Precio de Destino"/>
+                            <field name="destination_price_tank" placeholder="Precio de Destino"/>
+                            <field name="destination_price_vat" placeholder="Precio de Destino"/>
+                        </group>
+                    </group>
+                    <group>
+                        <!-- Mapa de OpenStreetMap -->
+                        <!-- <field name="map_field" widget="map" options="{'zoom': 10}" placeholder="Selecciona una ubicación"/> -->
+                    </group>
+                </sheet>
+
+                    <!-- Aquí va el chatter -->
+                    <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- <xpath expr="//form" position="inside">
+        <div class="oe_button_box" name="map_box">
+            <t t-component="management_travel.UbicacionMap"/>
+        </div>
+    </xpath>
+    
+    <data noupdate="1">
+        <record id="decimal_precision_gps" model="decimal.precision">
+            <field name="name">Coordenadas GPS</field>
+            <field name="digits">6</field>
+        </record>
+    </data> -->
+
+</odoo>

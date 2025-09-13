@@ -1,0 +1,33 @@
+<odoo>
+    <record id="view_refueling_form" model="ir.ui.view">
+        <field name="name">refueling</field>
+        <field name="model">recarga.de.combustible</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group> 
+                            <field name="create_uid" readonly="1"/>
+                            <field name="recharge_type"/>
+                            <field name="vehicle_tank"/>
+                            <field name="mileage"/>
+                            <field name="fuel_type"/>
+                            <field name="liters_recharge"/>
+                            <field name="refilled liters"/>
+                            <field name="close_ticket"/>
+                            <field name="change"/>
+                            <field name="observations"/>
+                        </group> 
+                        <group> 
+                            <field name="create_date"/>
+                            <field name="id"/>
+                            <field name="delivery_date"/>
+                            <field name="journey"/>
+                            <field name="annular"/>
+                        </group>  
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

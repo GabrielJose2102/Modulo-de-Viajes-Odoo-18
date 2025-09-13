@@ -1,0 +1,48 @@
+<odoo>
+    <record id="view_travel_list" model="ir.ui.view">
+        <field name="name">travel.list</field>
+        <field name="model">gestion.viaje</field>
+        <field name="arch" type="xml">
+            <list string="Viajes">
+
+                <header>
+                    <button name="action_recalcular_totales"
+                            type="object"
+                            string="Recalcular Totales"
+                            class="btn-primary"/>
+                </header>
+
+                <field name="name"/>
+                <field name="company_id" readonly="close_travel"/>
+                <field name="cliente_id" optional="hide"/>
+                <field name="vehiculo_id"/>
+                <field name="placa_vehiculo" readonly="1" optional="hide"/>
+                <field name="tipo_vehiculo" readonly="1" optional="hide"/>
+                <field name="vehicle_number" readonly="1" optional="hide"/>
+                <field name="chofer_id"/>
+                <field name="doc_chofer"/>
+                <field name="city"/>
+                <field name="state" optional="hide"/>
+                <field name="country" optional="hide"/>
+                <field name="km_distance_max"/>
+                <field name="fecha_salida" optional="hide"/>
+                <field name="fecha_llegada" optional="hide"/>
+                <field name="estado_viaje"/>
+                <field name="fecha_creacion" readonly="1" optional="hide"/>
+                <field name="destination_total" readonly="1"></field>
+                <field name="expense_total" readonly="1"></field>
+                <field name="product_total" readonly="1"></field>
+                <field name="incentive_total" readonly="1"></field>
+                <field name="total_fuel_cost" readonly="1"></field>
+                <field name="travel_utility" readonly="1"></field>
+
+                <!-- Botón para detener el viaje. -->
+                <button name="action_recalculate_utility"
+                        string="Recalcular"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="1"/>
+            </list>
+        </field>
+    </record>
+</odoo>

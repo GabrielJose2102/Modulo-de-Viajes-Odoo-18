@@ -1,0 +1,381 @@
+<odoo>
+    <record id="view_travel_form" model="ir.ui.view">
+        <field name="name">travel.form</field>
+        <field name="model">gestion.viaje</field>
+        <field name="arch" type="xml">
+            <form string="Gestión de Viajes">   
+
+                            <div class="o_horizontal" style="display: flex; align-items: center; gap: 10%; width: 100%;">
+                            <header style="flex: 3;">
+                                <!-- Botón para imprimir detalles del viaje. -->
+                            <!--  <button name=""
+                                        string="Imprimir Detalles"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'finalizado'"/> -->
+
+                                <!-- Botón para abrir el formulario de "Combustible Salida". Se oculta si el estado del viaje no es "verificar_combustible". -->
+                                <button name="action_open_fuel_control_form"
+                                        string="Combustible Salida"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'verificar_combustible'"/>
+
+                                <!-- Botón para asignar carga. -->
+                                <button name="action_assign_load"
+                                        string="Carga Asignada"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'espera_carga'"/>
+
+                                <!-- Botón para aprobar gastos. -->
+                                <button name="action_approve_expenses"
+                                        string="Viáticos Cargados"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'pendiente'"/>
+
+                                <!-- Botón para verificar neumáticos. -->
+                                <!-- <button name="action_verify_tires"
+                                        string="Neumaticos Verificados"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'verificar_neumaticos'"/> -->
+
+                                <!-- Botón para confirmar la ruta de viaje. -->
+                                <button name="action_define_route"
+                                        string="Ruta Definida"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'ruta_definida'"/>
+
+                                <!-- Botón para confirmar el viaje. -->
+                                <button name="action_confirm_exit"
+                                        string="Confirmar Salida"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'espera_salida'"/>
+
+                                <!-- Botón para facturar el viaje. -->
+                                <button name="action_invoice_freight"
+                                        string="Facturar Destinos"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="not can_invoice_freight"/> 
+
+                                <!-- Botón para facturar incentivos. -->
+                                <button name="action_invoice_incentives"
+                                        string="Facturar Incentivos"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="not can_invoice_incentives"/>
+
+                                <!-- Botón para finalizar el viaje. -->
+                                <button name="action_confirm_arrival"
+                                        string="Finalizar Viaje"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'en_transito'"/>
+
+                                <!-- Botón para finalizar el viaje. -->
+                                <button name="action_close_travel"
+                                        string="Cerrar Viaje"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'finalizado'"/>
+
+                                
+                                <!-- Botón para volver a transito. -->
+                                <button name="action_return_transit"
+                                        string="Volver a Tránsito"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'finalizado'"/>
+
+                                <!-- Botón para cancelar el viaje. Siempre visible. -->
+                                <button name="action_cancel"
+                                        string="Cancelar"
+                                        type="object"
+                                        class="btn-secondary"
+                                        invisible="not (estado_viaje == 'borrador' or estado_viaje == 'pendiente')"/>
+
+                                <!-- Botón para detener el viaje. -->
+                                <button name="action_stop_trip"
+                                        string="Detener"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'en_transito'"/>
+
+                                <!-- Botón para continuar el viaje. -->
+                                <button name="action_start_trip"
+                                        string="Continuar"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'detenido'"/>
+                                            
+                                <!-- Botón para abrir el formulario de "Combustible Llegada". -->
+                                <button name="action_open_fuel_control"
+                                        string="Combustible Llegada"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="not show_buttom"/>
+
+                                        <!-- invisible="estado_viaje != 'finalizado'" -->
+
+                                <!-- Botón para abrir el formulario de "Combustible Llegada". -->
+                                <button name="action_open_fuel_control"
+                                        string="Combustible Llegada"
+                                        type="object"
+                                        class="btn-secondary"
+                                        invisible="show_buttom"/>
+
+                                <!-- Botón para facturar gastos. -->
+                                <button name="action_invoice_expenses"
+                                        string="Facturar Gastos"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="not can_invoice_expenses"/>
+
+                                <!-- Botón para facturar gastos. -->
+                                <button name="action_invoice_products"
+                                        string="Facturar Productos"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="not can_invoice_products"/>
+
+                                <!-- Botón para volvel abrir el viaje. -->
+                                <button name="action_open_travel"
+                                        string="Volver a abrir viaje"
+                                        type="object"
+                                        class="oe_highlight"
+                                        invisible="estado_viaje != 'finalizado_total'"/>
+
+                                <button name="imprimir_listado_viajes"
+                                        type="object"
+                                        string="Imprimir Listado"
+                                        class="btn btn-primary"
+                                        invisible="1"/>
+                            </header>
+
+                            <!-- Barra de estado del viaje -->
+                            <field name="estado_viaje" widget="statusbar" 
+                                statusbar_visible="borrador,pendiente,espera_carga,verificar_combustible,ruta_definida,espera_salida,en_transito,finalizado,cerrado,finalizado_total,cancelado"
+                                style="flex: 6;"/>
+                        </div>
+                            <sheet>
+                                <group>
+                                    <group>
+                                        <field name="name" readonly="1"/>
+                                        <field name="reference_code" readonly="close_travel"/>
+                                        <field name="company_id" readonly="close_travel"/>
+                                        <field name="cliente_id" readonly="close_travel"/>
+                                        <field name="partida_id" readonly="close_travel"/>
+                                        <field name="chofer_id" readonly="close_travel"/>
+                                        <field name="doc_chofer" readonly="close_travel"/>
+                                        <field name="fecha_creacion"/>
+                                        <field name="fecha_salida"/>
+                                        <field name="fecha_llegada"/>
+                                    </group>
+                                    <group>
+                                        <field name="vehiculo_id"/>
+                                        <field name="placa_vehiculo" readonly="1"/>
+                                        <field name="tipo_vehiculo" readonly="1"/>
+                                        <field name="vehicle_number" readonly="1"/>
+                                        <field name="farthest_destination"/>
+                                        <field name="city_km"/>
+                                        <field name="state_km"/>
+                                        <field name="country_km"/>
+                                        <field name="km_distance_max"/>
+                                        <field name="total_fuel_cost"/>
+                                        <field name="peso_total_destino"/>
+                                    </group>
+                                </group>
+                                <group>
+                                    <field name="comentarios" readonly="close_travel"/>
+                                    <field name="currency_id"></field>
+                                    <field name="fecha_tasa"></field>
+                                    <field name="rate_usd"></field>
+                                </group>
+                                <notebook>
+
+                                        <!-- Pagina para la linea de gastos -->
+                                        <page string="Gastos">
+                                            <field name="expense_line_ids" widget="close_travel">
+                                                <list editable="bottom" create="close_travel" delete="1">
+                                                    <field name="sequence" widget="handle" readonly="invoiced == True"/>
+                                                    <field name="product_id" readonly="invoiced == True"/>
+                                                    <field name="name" readonly="invoiced == True"/>
+                                                    <field name="product_qty" readonly="invoiced == True"/>
+                                                    <field name="price_unit" readonly="invoiced == True"/>
+                                                    <field name="price_subtotal" readonly="invoiced == True"/>
+                                                    <field name="invoiced" optional="hide" readonly="invoiced == True"/>
+                                                </list>
+                                            </field>
+                                            <div class="oe_subtotal_footer_separator" style="text-align: right;">
+                                                <span class="oe_subtotal_footer_separator" style="font-size: 1.2em; font-weight: bold; margin-right: 20px;">Total:</span>
+                                                <field name="expense_total" style="font-size: 1.2em; font-weight: bold;"/>
+                                            </div>
+                                        </page>
+
+                                        <!-- Página para las líneas de destino -->
+                                        <page string="Destinos">
+                                            <field name="destination_line_ids" delete="1">
+                                                <list editable="bottom" create="close_travel">
+                                                    <field name="sequence" widget="handle" readonly="invoiced == True"/>
+                                                    <field name="location_id" required="1" readonly="invoiced == True"/>
+                                                    <field name="product_id" readonly="invoiced == True"/>
+                                                    <field name="name" readonly="invoiced == True"/>
+                                                    <field name="account_id"/>
+                                                    <field name="planned_arrival" optional="hide" readonly="invoiced == True"/>
+                                                    <field name="planned_departure" optional="hide" readonly="invoiced == True"/>
+                                                    <field name="city" readonly="invoiced == True"/>
+                                                    <field name="state" readonly="invoiced == True"/>
+                                                    <field name="country" readonly="invoiced == True"/>
+                                                    <field name="weight_destination" string='Peso (Kg)' widget="float" readonly="invoiced == True"/>
+                                                    <field name="destination_price" string='Precio de Destino' widget="monetary" readonly="invoiced == True"/>
+                                                    <field name="destination_amount" string='Cantidad' readonly="invoiced == True"/>
+                                                    <field name="km_distance"/> 
+                                                    <field name="Km_round_trip"/> 
+                                                    <field name="total_price" readonly="invoiced == True"/>
+                                                    <field name="status" optional="hide" readonly="invoiced == True"/>
+                                                    <field name="notes" optional="hide" readonly="invoiced == True"/>
+                                                    <field name="billable" readonly="invoiced == True"/> <!-- Campo Facturable -->
+                                                    <field name="invoiced" optional="hide" readonly="invoiced == True"/>
+
+                                                    <!-- <button name="unlink"
+                                                            string="Eliminar"
+                                                            type="object"
+                                                            class="oe_highlight"/> -->
+                                                </list>
+
+                                                <!-- <field name="sum_total_price"/>
+                                                <field name="sum_total_amount"/>
+                                                <field name="sum_total_distance"/> -->
+
+                                                <form string="Linea de Destinos">
+                                                    <group>
+                                                        <group>
+                                                            <field name="location_id" required="1"/>
+                                                            <field name="name"/>
+                                                            <field name="planned_arrival"/>
+                                                            <field name="planned_departure"/>
+                                                        </group>
+                                                        <group>
+                                                            <field name="actual_arrival"/>
+                                                            <field name="actual_departure"/>
+                                                            <field name="distance_from_start"/> <!-- Campo Distancia -->
+                                                            <field name="status"/>
+                                                            <field name="notes"/>
+                                                            <field name="billable"/> <!-- Campo Facturable -->
+                                                        </group>
+                                                    </group>
+                                                </form>
+                                            </field>
+                                            <div class="oe_subtotal_footer_separator" style="text-align: right;">
+                                                <span class="oe_subtotal_footer_separator" style="font-size: 1.2em; font-weight: bold; margin-right: 20px;">Total:</span>
+                                                <field name="destination_total" style="font-size: 1.2em; font-weight: bold;"/>
+                                                
+                                            </div>
+                                            <div class="oe_subtotal_footer_separator" style="text-align: right;">
+                                                <span class="oe_subtotal_footer_separator" style="font-size: 1.2em; font-weight: bold; margin-right: 20px;"> Total Peso:</span>
+                                                <field name="peso_total_destino" style="font-size: 1.2em; font-weight: bold;"/>
+                                            </div>
+                                        </page>
+
+                                        <!-- Página para la línea de combustible -->
+                                        <page string="Control de Vehículo">
+                                            <form string="Control de Combustible">
+
+                                                <group>
+                                                    <field name="fuel_control_name"></field>
+                                                    <field name="name" string="Descrición del registro"/>
+                                                    <field name="start_km" readonly="0"/>
+                                                    <field name="end_km" readonly="0"/>
+                                                    <field name="distance_traveled" />
+                                                    <field name="fuel_start_liters" readonly="0"/>
+                                                    <field name="fuel_end_liters" readonly="0"/>
+                                                    <field name="fuel_load" readonly="0"/>
+                                                    <field name="litros_estimados" />
+                                                    <field name="price_per_liter" readonly="0"/>
+                                                    <field name="fuel_consumption"/>
+                                                    <field name="description_fuel_load" />
+                                                    <field name="total_fuel_cost" />
+                                                </group>
+
+                                                <button name="action_create_fuel_control"
+                                                        type="object"
+                                                        string="Registrar Control de Combustible"
+                                                        class="btn-primary"/>
+                                            </form> 
+                                        </page>
+
+
+                                        <!-- Página para incentivos -->
+                                        <page string="Incentivos" name="incentives">
+
+                                            <field name="incentive_line_ids">
+                                                <list editable="bottom" create="close_travel">
+                                                    <field name="incentive_id" readonly="invoiced == True"/>
+                                                    <field name="name" readonly="invoiced == True"/>
+                                                    <field name="description" readonly="invoiced == True"/>
+                                                    <field name="type_vehicle" readonly="invoiced == True"/>
+                                                    <field name="account_id" readonly="invoiced == True"/>
+                                                    <field name="km_min" readonly="invoiced == True"/>
+                                                    <field name="km_max" readonly="invoiced == True"/>
+                                                    <field name="amount" readonly="invoiced == True"/>
+                                                    <field name="currency_id" readonly="invoiced == True"/>
+                                                    <field name="km_achieved" optional="hide" readonly="invoiced == True"/>
+                                                    <field name="incentive_earned" optional="hide" readonly="invoiced == True"/>
+                                                </list>
+                                            </field>
+                                            <div class="oe_subtotal_footer_separator" style="text-align: right;">
+                                                <span class="oe_subtotal_footer_separator" style="font-size: 1.2em; font-weight: bold; margin-right: 20px;">Total:</span>
+                                                <field name="incentive_total" style="font-size: 1.2em; font-weight: bold;"/>
+                                            </div>
+                                        </page>
+                                        
+
+                                        <!-- Pagina para la linea de Productos -->
+                                        <page string="Productos">
+                                            <field name="product_line_ids" widget="one2many">
+                                                <list editable="bottom" create="close_travel">
+                                                    <field name="sequence" widget="handle" readonly="invoiced == True"/>
+                                                    <field name="product_id" readonly="invoiced == True"/>
+                                                    <field name="name" readonly="invoiced == True"/>
+                                                    <field name="weight"></field>
+                                                    <field name="product_qty" readonly="invoiced == True"/>
+                                                    <field name="price_unit" readonly="invoiced == True"/>
+                                                    <field name="price_subtotal" readonly="invoiced == True"/>
+                                                    <field name="invoiced" optional="hide" readonly="invoiced == True"/>
+                                                </list>
+                                            </field>
+                                            <div class="oe_subtotal_footer_separator" style="text-align: right;">
+                                                <span class="oe_subtotal_footer_separator" style="font-size: 1.2em; font-weight: bold; margin-right: 20px;">Total: </span>
+                                                <field name="product_total" widget="monetary" style="font-size: 1.2em; font-weight: bold;"/>
+                                            </div>
+                                            <div class="oe_subtotal_footer_separator" style="text-align: right;">
+                                                <span class="oe_subtotal_footer_separator" style="font-size: 1.2em; font-weight: bold; margin-right: 20px;">Peso Total: </span>
+                                                <field name="total_weight" style="font-size: 1.2em; font-weight: bold;"/>
+                                            </div>
+                                        </page>
+
+                                        <!-- Página para el chequeo de la salida de vehiculos -->
+                                        <page string="Lista de Chequeo">
+                                            <group>
+                                                <field name="checklist_complete_load" readonly="1"/>
+                                                <field name="checklist_optimal_vehicle_condition" readonly="1"/>
+                                                <field name="checklist_fuel_verified" readonly="1"/>
+                                                <field name="checklist_route_assigned" readonly="1"/>
+                                                <field name="checklist_approved_perdiem" readonly="1"/>
+                                                <field name="checklist_tire_condition" readonly="1"/>
+                                            </group>
+                                        </page>
+                                    </notebook>
+                            </sheet>
+
+                            <!--chatter -->
+                            <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+</odoo>

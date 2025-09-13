@@ -1,0 +1,38 @@
+<odoo>
+    <record id="view_fuel_start_form" model="ir.ui.view">
+        <field name="name">fuel.start.form</field>
+        <field name="model">fuel.control</field>
+        <field name="arch" type="xml">
+            <form string="Fuel Start" create="false">
+            <div class="o_horizontal" style="display: flex; justify-content: space-between; align-items: center;">
+                    <header>
+                        <!-- Smart botón -->
+                        <button name="action_confirm_fuel_start"
+                                string="Actualizar Combustible Salida"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="travel_status != 'verificar_combustible'"/>
+                                
+                        <button name="action_update_fuel_end"
+                                string="Actualizar Combustible LLegada"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="travel_status != 'verificar_combustible_llegada'"/>
+                    </header>   
+                    <field name="travel_status" widget="statusbar" statusbar_visible="en_curso,finalizado"/>
+            </div>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="vehicle_plate" readonly="1"/>
+                        <field name="vehicle_number" readonly="1"/>
+                        <field name="travel_name" readonly="1"/>
+                        <field name="start_km"/>
+                        <field name="fuel_start_liters"/>
+                        <field name="price_per_liter"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

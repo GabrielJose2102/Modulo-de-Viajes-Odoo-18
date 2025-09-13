@@ -1,0 +1,21 @@
+<odoo>
+    <record id="view_location_list" model="ir.ui.view">
+        <field name="name">location_list</field>
+        <field name="model">gestion.ubicacion</field>
+        <field name="arch" type="xml">
+            <list string="Ubicaciones">
+                <field name="name" />
+                <field name="km_distance" placeholder="Unidad de Distancia"/>
+                <field name="Km_round_trip" placeholder="Unidad de Distancia"/>
+                <field name="latitude"/>
+                <field name="longitude"/>
+                <field name="address"/>
+                <field name="type_location"/>
+                <field name="city"/>
+                <field name="state"/>
+                <field name="country"/>
+                <field name="zip_code"/>                
+            </list>
+        </field>
+    </record>
+</odoo>

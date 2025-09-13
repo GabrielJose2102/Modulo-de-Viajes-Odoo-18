@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de Lista -->
+    <record id="view_incentive_tree" model="ir.ui.view">
+        <field name="name">gestion.incentivo.list</field>
+        <field name="model">gestion.incentivo</field>
+        <field name="arch" type="xml">
+            <list string="Incentivos">
+                <field name="name"/>
+                <field name="type_vehicle"/>
+                <field name="category"/>
+                <field name="km_min_incentive"/>
+                <field name="km_max_incentive"/>
+                <field name="amount_incentive"/>
+                <field name="currency_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+
+
+</odoo> 

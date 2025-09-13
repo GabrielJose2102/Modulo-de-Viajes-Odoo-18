@@ -1,2 +1,9 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_viaje,access_viaje,model_gestion_viaje,,1,1,1,1
+access_ubicacion,access_ubicacion,model_gestion_ubicacion,,1,1,1,1
+access_fuel_control,access_fuel_control,model_fuel_control,,1,1,1,1
+access_travel_expense_line,access_travel_expense_line,model_travel_expense_line,,1,1,1,1
+access_destination_line,access_destination_line,model_destination_line,,1,1,1,1
+access_incentive,access_incentive,model_gestion_incentivo,,1,1,1,1
+access_travel_incentive_line,access_travel_incentive_line,model_travel_incentive_line,,1,1,1,1
+access_travel_product_line,access_travel_product_line,model_travel_product_line,,1,1,1,1
