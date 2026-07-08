@@ -27,6 +27,14 @@ class Ubicacion(models.Model):
     destination_price_tank = fields.Float(string='Precio de Destino Tanque', digits=(16, 4))
     destination_price_vat = fields.Float(string='Precio de Destino Batea', digits=(16, 4))
 
+    company_id = fields.Many2one(
+        'res.company', 
+        string='Compañía', 
+        required=True, 
+        default=lambda self: self.env.company,
+        tracking=True
+    )
+
 
     #funcion para abrir el mapa de OSM por revisar
     """ my_longitude = fields.Float(string='Longitud', default=9.588146)

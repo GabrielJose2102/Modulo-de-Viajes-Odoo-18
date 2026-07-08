@@ -1,0 +1,35 @@
+<odoo>
+    <record id="gestion_viaje_company_rule" model="ir.rule">
+        <field name="name">Viajes por compañía</field>
+        <field name="model_id" ref="travels_management.model_gestion_viaje"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Regla para gestion.incentivo -->
+    <record id="gestion_incentivo_company_rule" model="ir.rule">
+        <field name="name">Incentivos por compañía</field>
+        <field name="model_id" ref="travels_management.model_gestion_incentivo"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Regla para ticket.recarga -->
+    <record id="ticket_recarga_company_rule" model="ir.rule">
+        <field name="name">Recargas por compañía</field>
+        <field name="model_id" ref="travels_management.model_ticket_recarga"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Regla para fuel.control -->
+    <record id="fuel_control_company_rule" model="ir.rule">
+        <field name="name">Control de combustible por compañía</field>
+        <field name="model_id" ref="travels_management.model_fuel_control"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Regla para gestion.ubicacion -->
+    <record id="gestion_ubicacion_company_rule" model="ir.rule">
+        <field name="name">Ubicaciones por compañía</field>
+        <field name="model_id" ref="travels_management.model_gestion_ubicacion"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

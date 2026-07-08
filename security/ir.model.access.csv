@@ -3,7 +3,16 @@ access_viaje,access_viaje,model_gestion_viaje,,1,1,1,1
 access_ubicacion,access_ubicacion,model_gestion_ubicacion,,1,1,1,1
 access_fuel_control,access_fuel_control,model_fuel_control,,1,1,1,1
 access_travel_expense_line,access_travel_expense_line,model_travel_expense_line,,1,1,1,1
+access_driver_discount_line,access_driver_discount_line,model_driver_discount_line,,1,1,1,1
 access_destination_line,access_destination_line,model_destination_line,,1,1,1,1
 access_incentive,access_incentive,model_gestion_incentivo,,1,1,1,1
 access_travel_incentive_line,access_travel_incentive_line,model_travel_incentive_line,,1,1,1,1
 access_travel_product_line,access_travel_product_line,model_travel_product_line,,1,1,1,1
+
+access_ticket_recarga,access_ticket_recarga,model_ticket_recarga,,1,1,1,1
+
+access_viaje_flotilla_wizard_user,Acceso al wizard de flotilla,model_viaje_flotilla_wizard,base.group_user,1,1,1,0
+access_fleet_arrival_log_user,Acceso a registros de llegada,model_fleet_arrival_log,base.group_user,1,1,1,1
+
+access_register_cobretag_user,access.register.cobretag.user,model_register_cobretag,base.group_user,1,1,1,0
+access_register_cobretag_manager,access.register.cobretag.manager,model_register_cobretag,base.group_system,1,1,1,1

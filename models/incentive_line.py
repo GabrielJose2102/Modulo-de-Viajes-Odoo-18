@@ -50,6 +50,22 @@ class TravelIncentiveLine(models.Model):
     # Cuenta contable para la facturación
     account_id = fields.Many2one(string='Cuentas Contables', related='incentive_id.account_id', store=True, readonly=True)
 
+    account_incentive_id = fields.Many2one(
+        'account.account',
+        string='Cuenta Contable',
+        compute='_compute_account_incentive_id',
+        store=True,
+        readonly=False,
+    )
+
+    product_id = fields.Many2one(
+        'product.product',
+        string='Tipo de Servicio/Producto',
+        domain=[('type', '=', 'service')],
+        required=True,
+        help='Selecciona el servicio o producto a facturar para este destino.'
+    )
+
     @api.depends('travel_id.distance_traveled')
     def _compute_km_achieved(self):
         """
@@ -85,4 +101,14 @@ class TravelIncentiveLine(models.Model):
             incentivo = self.env['gestion.incentivo'].browse(vals['incentive_id'])
             vals['name'] = incentivo.name
         return super().create(vals)
+
+    @api.depends('product_id.property_account_expense_id', 'product_id.categ_id.property_account_expense_categ_id')
+    def _compute_account_incentive_id(self):
+        for record in self:
+            account = False
+            if record.product_id and record.product_id.categ_id and record.product_id.categ_id.property_account_expense_categ_id:
+                account = record.product_id.categ_id.property_account_expense_categ_id.id
+            elif record.product_id and record.product_id.property_account_expense_id:
+                account = record.product_id.property_account_expense_id.id
+            record.account_incentive_id = account
 

@@ -23,6 +23,8 @@ class DestinationLine(models.Model):
         help='Selecciona el servicio o producto a facturar para este destino.'
     )
 
+    
+
 
     name = fields.Char(string='Destino', required=True)
     planned_arrival = fields.Datetime(string='Llegada Planificada')

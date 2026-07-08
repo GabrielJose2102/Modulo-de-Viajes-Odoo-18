@@ -17,12 +17,16 @@
                                     <div>Placa: <field name="placa_vehiculo"/></div>
                                     <!-- <div>Categoria: <field name="tipo_vehiculo"/></div> -->
                                     <div>Chofer: <field name="chofer_id"/></div>
+                                    <div>Destino: <field name="farthest_destination"/></div>
+                                    <div>Fecha Salida: <field name="fecha_salida"/></div>
                                     <div><field name="estado_viaje"/></div>
                                 </div>
 
-                                <button type="object" name="action_confirm_arrival" style="color: #000 !important;" class="btn bg-warning btn-sm text-dark">
-                                    Finalizar Viaje
-                                </button>
+                                <button type="object"
+                                        name="action_confirm_arrival_table"
+                                        string="Finalizar Viaje"
+                                        class="btn btn-sm btn-primary"/>
+
                             </t>
 
                             <t t-if="record.estado_viaje and record.estado_viaje.raw_value == 'espera_salida'">
@@ -33,11 +37,15 @@
                                     <div>Placa: <field name="placa_vehiculo"/></div>
                                     <!-- <div>Categoria: <field name="tipo_vehiculo"/></div> -->
                                     <div>Chofer: <field name="chofer_id"/></div>
+                                    <div>Destino: <field name="farthest_destination"/></div>
+                                    <div>Fecha Salida: <field name="fecha_salida"/></div>
                                     <div><field name="estado_viaje"/></div>
                                 </div>
-                                <button type="object" name="action_confirm_exit" style="color: #000 !important;" class="btn bg-success btn-sm text-dark">
-                                    Confirmar Salida
-                                </button>
+                                <button type="object"
+                                        name="action_confirm_exit_table"
+                                        string="Confirmar Salida"
+                                        class="btn btn-sm btn-secondary"/>
+
                             </t>
                         </div>
                     </t>

@@ -25,6 +25,13 @@ class RecargaCombustible(models.Model):
     delivery_date = fields.Datetime(string = 'Fecha de Surtido / Medicion de tanque')    
     journey = fields.Many2one('gestion.viaje', string = 'Viaje', required = True)
     annular = fields.Boolean(string = 'Anular', default = False)
+    company_id = fields.Many2one(
+        'res.company', 
+        string='Compañía', 
+        required=True, 
+        default=lambda self: self.env.company,
+        tracking=True
+    )
 
 
 

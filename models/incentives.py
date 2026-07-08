@@ -14,5 +14,12 @@ class Incentive(models.Model):
     currency_id = fields.Many2one('res.currency', string='Moneda')
     type_vehicle = fields.Many2one('fleet.vehicle.model.category', string='Tipo de Vehículo', required=True)
     category = fields.Char(string='Categoría')
-    account_id = fields.Many2one('account.account', string='Cuenta Contable', required=True)
+    account_id = fields.Many2one('account.account', string='Cuenta Contable', required=False)
+    company_id = fields.Many2one(
+        'res.company', 
+        string='Compañía', 
+        required=True, 
+        default=lambda self: self.env.company,
+        tracking=True
+    )
     

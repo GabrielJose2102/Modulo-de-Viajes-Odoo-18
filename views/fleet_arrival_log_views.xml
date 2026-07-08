@@ -1,0 +1,66 @@
+<odoo>
+    <!-- Vista tipo lista -->
+    <record id="view_fleet_arrival_log_tree" model="ir.ui.view">
+        <field name="name">fleet.arrival.log.tree</field>
+        <field name="model">fleet.arrival.log</field>
+        <field name="arch" type="xml">
+            <list string="Control de Vehículos">
+                <field name="fecha_registro"/>
+                <field name="vehiculo_id"/>
+                <field name="viaje_id"/>
+                <field name="kilometraje_salida"/>
+                <field name="combustible_salida"/>
+                <field name="horas_salida"/>
+                <field name="kilometraje_llegada"/>
+                <field name="combustible_llegada"/>
+                <field name="horas_vehiculo"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista tipo formulario -->
+    <record id="view_fleet_arrival_log_form" model="ir.ui.view">
+        <field name="name">fleet.arrival.log.form</field>
+        <field name="model">fleet.arrival.log</field>
+        <field name="arch" type="xml">
+            <form string="Control de Vehículos">
+                <sheet>
+                    <group>
+                        <field name="fecha_registro"/>
+                        <field name="vehiculo_id"/>
+                        <field name="viaje_id"/>
+                    </group>
+                    <group string="Datos de salida">
+                        <field name="kilometraje_salida"/>
+                        <field name="combustible_salida"/>
+                        <field name="combustible_salida2do"/>
+                        <field name="horas_salida"/>
+                    </group>
+                    <group string="Datos de llegada">
+                        <field name="kilometraje_llegada"/>
+                        <field name="combustible_llegada"/>
+                        <field name="combustible_llegada2do"/>
+                        <field name="horas_vehiculo"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="action_fleet_arrival_log" model="ir.actions.act_window">
+        <field name="name">Control de Vehículos</field>
+        <field name="res_model">fleet.arrival.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p>Registros de llegada y salida de vehículos vinculados a viajes.</p>
+        </field>
+    </record>
+
+    <!-- Menú principal -->
+    <menuitem id="menu_fleet_arrival_log_root"
+              name="Control de Vehículos"
+              action="action_fleet_arrival_log"
+              parent="fleet.fleet_vehicles"
+              sequence="30"/>
+</odoo>

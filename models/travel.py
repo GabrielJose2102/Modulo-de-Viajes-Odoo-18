@@ -33,6 +33,7 @@ class Viaje(models.Model):
         default=lambda self: self.env.company.currency_id.id,
         required=True
     )
+
     fecha_tasa = fields.Date(string='Fecha del Viaje')
 
     rate_usd = fields.Float(
@@ -87,6 +88,32 @@ class Viaje(models.Model):
         if self.fecha_salida:
             self.fecha_tasa = self.fecha_salida.date()
 
+
+
+    # En tu modelo gestion.viaje
+    """ analytic_tag_ids = fields.Many2many(
+        'account.analytic.tag',
+        string='Etiquetas Analíticas de Facturas de Cliente',
+        compute='_compute_analytic_tag_ids',
+        store=False
+    )
+
+    @api.depends('freight_invoice_id', 'freight_invoice_id.invoice_line_ids.analytic_tag_ids')
+    def _compute_analytic_tag_ids(self):
+        for viaje in self:
+            tags = self.env['account.analytic.tag']
+            # Buscar todas las facturas de cliente relacionadas a este viaje
+            facturas = self.env['account.move'].search([
+                ('move_type', '=', 'out_invoice'),
+                '|',
+                ('viaje_relacionado_directo_id', '=', viaje.id),
+                ('x_viaje_vinculado', '=', viaje.id),
+            ])
+            for factura in facturas:
+                for linea in factura.invoice_line_ids:
+                    tags |= linea.analytic_tag_ids
+            viaje.analytic_tag_ids = tags """
+
     ################################################################################# Fin codigo Tasa  de conversión
 
 
@@ -102,6 +129,8 @@ class Viaje(models.Model):
     fecha_salida = fields.Datetime(string='Fecha de Salida', tracking=True)
     fecha_llegada = fields.Datetime(string='Fecha de Llegada', tracking=True)
     campo_viaje = fields.Char(string='Campo de Viaje', tracking=True, default='Viaje de Transporte')
+
+    alerta_comida = fields.Datetime(string='Fecha de comida', tracking=True)
 
     # ==================== ESTADOS DEL VIAJE ====================
     # Control del flujo de trabajo del viaje a través de diferentes estados
@@ -153,6 +182,56 @@ class Viaje(models.Model):
     incentive_invoice_id = fields.Many2one('account.move', string='Factura de Incentivos', readonly=True, tracking=True)
 
 
+
+    # ==================== CONTROL DE FACTURACION DE VIAJES ====================
+    estado_facturacion = fields.Selection(
+        [
+            ('por_facturar', 'Por facturar'),
+            ('facturado', 'Facturado')
+        ],
+        string='Estado de Facturación',
+        compute='_compute_estado_facturacion',
+        store=True,
+    )
+
+    @api.depends('freight_invoice_id', 'invoice_id', 'incentive_invoice_id',
+                 'freight_invoice_id.state', 'invoice_id.state', 'incentive_invoice_id.state')
+    def _compute_estado_facturacion(self):
+        for viaje in self:
+            estado = 'por_facturar'
+            # Facturas de cliente vinculadas por x_viaje_vinculado
+            facturas_vinculadas = self.env['account.move'].search([
+                ('move_type', '=', 'out_invoice'),
+                ('x_viaje_vinculado', '=', viaje.id),
+            ])
+            # Solo considerar facturas directas que sean de cliente (out_invoice)
+            facturas_directas = []
+            for inv in (viaje.freight_invoice_id, viaje.invoice_id, viaje.incentive_invoice_id):
+                if inv and getattr(inv, 'move_type', False) == 'out_invoice':
+                    facturas_directas.append(inv)
+            todas = list(facturas_vinculadas) + facturas_directas
+            if any(factura and factura.state in ('draft', 'posted') for factura in todas):
+                estado = 'facturado'
+            viaje.estado_facturacion = estado
+
+    def action_recalcular_estado_facturacion(self):
+        """
+        Recalcula el estado de facturación para todos los viajes existentes.
+        """
+        self.env['gestion.viaje'].search([])._compute_estado_facturacion()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': '¡Éxito!',
+                'message': 'Estados de facturación recalculados correctamente.',
+                'type': 'success',
+                'sticky': False,
+            }
+        }
+
+    # =====================================================================================
+
     
 
     # ==================== CONFIGURACIÓN DE COMPAÑÍA ====================
@@ -182,11 +261,27 @@ class Viaje(models.Model):
         tracking=True
     )
 
+    #Linea de descuento de incentivos choferes
+    discount_incentive_line_ids = fields.One2many(
+        'driver.discount.line', 
+        'travel_id',
+        string='Línea de Descuento de Incentivos Choferes',
+        tracking=True
+    )
+
     # lineas de productos de viaje
     product_line_ids = fields.One2many(
         'travel.product.line', 
         'travel_id', 
         string='Travel Product Lines',
+        tracking=True
+    )
+
+    # lineas de productos de viaje
+    cobretag_line_ids = fields.One2many(
+        'register.cobretag', 
+        'travel_id', 
+        string='Línea de Cobretag',
         tracking=True
     )
 
@@ -199,7 +294,6 @@ class Viaje(models.Model):
         store=True
     )
 
-    
 
     @api.depends('expense_line_ids.price_subtotal')
     def _compute_expense_total(self):
@@ -213,6 +307,30 @@ class Viaje(models.Model):
         """
         for record in self:
             record.expense_total = sum(record.expense_line_ids.mapped('price_subtotal'))
+
+    # Sumatoria de precio unitario de descuentos de incentivos choferes
+    discount_incentive_total = fields.Float(
+        string='Descuentos de Incentivos Choferes',
+        digits=(16, 4),
+        compute='_compute_discount_incentive_total',
+        tracking=True,
+        store=True
+    )
+
+    @api.depends('discount_incentive_line_ids.price_unit')
+    def _compute_discount_incentive_total(self):
+        """
+        Calcula la sumatoria de los precios unitarios de todas las líneas de descuento de incentivos choferes.
+        
+        Este método:
+        1. Se ejecuta automáticamente cuando cambian los precios unitarios de las líneas de descuento
+        2. Suma todos los precios unitarios de las líneas de descuento
+        3. Almacena el resultado en el campo discount_incentive_total
+        """
+        for record in self:
+            record.discount_incentive_total = sum(record.discount_incentive_line_ids.mapped('price_unit'))
+
+    #############################################################################################################
 
     # Destinos programados para el viaje
     destination_line_ids = fields.One2many(
@@ -297,6 +415,22 @@ class Viaje(models.Model):
         store=True
     )
 
+    cobretag_total = fields.Float(
+        string='Total Cobretag',
+        digits=(16, 4),
+        compute='_compute_cobretag_total',
+        tracking=True,
+        store=True
+    )
+
+    cantidad_total = fields.Float(
+        string='Total Cobretag',
+        digits=(16, 4),
+        compute='_compute_cobretag_total',
+        tracking=True,
+        store=True
+    )
+
     # Metodo para calcular la sumatoria de subtotales de productos
     @api.depends('product_line_ids.price_subtotal')
     def _compute_product_total(self):
@@ -310,6 +444,22 @@ class Viaje(models.Model):
         """
         for record in self:
             record.product_total = sum(record.product_line_ids.mapped('price_subtotal'))
+
+
+    # Metodo para calcular la sumatoria de subtotales de cobretag
+    @api.depends('cobretag_line_ids.price_subtotal')
+    def _compute_cobretag_total(self):
+        """
+        Calcula la sumatoria de los subtotales de todas las líneas de cobretag.
+        
+        Este método:
+        1. Se ejecuta automáticamente cuando cambian los subtotales de las líneas de cobretag
+        2. Suma todos los subtotales de las líneas de cobretag
+        3. Almacena el resultado en el campo cobretag_total
+        """
+        for record in self:
+            record.cobretag_total = sum(record.cobretag_line_ids.mapped('price_subtotal'))
+            record.cantidad_total = sum(record.cobretag_line_ids.mapped('product_qty'))
 
 
      # sumatoria del campo weight en las lineas de productos
@@ -451,7 +601,7 @@ class Viaje(models.Model):
     #######################################################
 
     # Método para calcular la utilidad del viaje
-    @api.depends('expense_total', 'destination_total', 'incentive_total', 'product_total', 'total_fuel_cost')
+    @api.depends('expense_total', 'destination_total', 'incentive_total', 'product_total', 'total_fuel_cost', 'discount_incentive_total', 'cobretag_total')
     def _compute_utilidad_viaje(self):
         """
         Calcula la utilidad del viaje restando los gastos totales de los ingresos totales.
@@ -463,7 +613,7 @@ class Viaje(models.Model):
         """
         for record in self:
             ingresos_totales = (record.destination_total - record.product_total)
-            record.travel_utility = ingresos_totales - (record.expense_total + record.incentive_total + record.x_studio_costo_combustible_)
+            record.travel_utility = ingresos_totales - (record.expense_total + record.incentive_total + record.x_studio_costo_combustible_ + record.discount_incentive_total + record.cobretag_total)
 
 
     # metodo para recalcular la utilidad del viaje
@@ -530,6 +680,12 @@ class Viaje(models.Model):
         tracking=True
     )
 
+    
+
+
+
+
+
     # ==================== CHECKLIST DE CONTROL ====================
     # Verificaciones necesarias antes de iniciar el viaje
     checklist_complete_load = fields.Boolean(string='Carga Completa', tracking=True)
@@ -555,23 +711,64 @@ class Viaje(models.Model):
 
 
 
-    start_km = fields.Float(string='Kilómetros Iniciales')
+    #start_km = fields.Float(string='Kilómetros Iniciales')
     end_km = fields.Float(string='Kilómetros Finales')
-    fuel_start_liters = fields.Float(string='Litros Iniciales')
-    fuel_end_liters = fields.Float(string='Litros Finales')
-    litros_estimados = fields.Float(string='Litros Estimados')
+    #fuel_start_liters = fields.Float(string='Litros Iniciales')
+    #fuel_end_liters = fields.Float(string='Litros Finales')
     fuel_load = fields.Float(string='Carga de Combustible')
     price_per_liter = fields.Float(string='Precio por Litro', default=0.70)
     nro_vehiculo = fields.Char(string='Número del Vehículo')
     chofer = fields.Char(string='Chofer')
     fecha_salida = fields.Datetime(string='Fecha de Salida')
-    fecha_llegada = fields.Datetime(string='Fecha de Llegada')
+    fecha_llegada = fields.Datetime(string='Fecha de Llegada', tracking=True)
     destino_viaje = fields.Char(string='Destino del Viaje')
     description_fuel_load = fields.Text(string='Descripción de la Carga de Combustible')
+
+    #Probar si funciona con el campo relacionado al registro del vehiculo
+    rendimiento_km_litro = fields.Float(string='Rendimiento (km/litro)', readonly=False, tracking=True)
+    """ rendimiento_km_litro = fields.Float(string='Rendimiento (km/litro)', related='vehiculo_id.fuel_efficiency', readonly=False, tracking=True) """
+
+    @api.onchange('vehiculo_id')
+    def _onchange_vehiculo_id(self):
+        if self.vehiculo_id and self.vehiculo_id.fuel_efficiency:
+            self.rendimiento_km_litro = self.vehiculo_id.fuel_efficiency
+        else:
+            self.rendimiento_km_litro = 0.0
+
+
+
+    ticket_id = fields.Many2one(
+        'ticket.recarga', 
+        string='ID del Ticket',
+        tracking=True
+    )
 
     fuel_consumption = fields.Float(string='Consumo de Combustible', related='fuel_control_name.fuel_consumption', readonly=True)
     distance_traveled = fields.Float(string='Kilómetros Recorridos', related='fuel_control_name.distance_traveled', readonly=True)
     total_fuel_cost = fields.Float(string='Costo Total del Combustible', related='fuel_control_name.total_fuel_cost', readonly=True)
+    litros_estimados = fields.Float(string='Litros Estimados', related='fuel_control_name.litros_estimados', readonly=True)
+
+    """ fuel_start_liters = fields.Float(string='Litros Iniciales', readonly=True)
+    fuel_end_liters = fields.Float(string='Litros Finales', readonly=True)
+    start_km = fields.Float(string='Kilómetros Iniciales', readonly=True)
+    end_km = fields.Float(string='Kilómetros Finales', readonly=True) """
+
+    if not ticket_id:
+        fuel_start_liters = fields.Float(string='Litros Iniciales', related='fuel_control_name.fuel_start_liters', readonly=True)
+        fuel_end_liters = fields.Float(string='Litros Finales', related='fuel_control_name.fuel_end_liters', readonly=True)
+        start_km = fields.Float(string='Kilómetros Iniciales', related='fuel_control_name.start_km', readonly=True)
+        end_km = fields.Float(string='Kilómetros Finales', related='fuel_control_name.end_km', readonly=True)
+    else:
+        fuel_start_liters = fields.Float(string='Litros Iniciales')
+        fuel_end_liters = fields.Float(string='Litros Finales')
+        start_km = fields.Float(string='Kilómetros Iniciales')
+        end_km = fields.Float(string='Kilómetros Finales')
+
+    @api.onchange('ticket_id')
+    def _onchange_ticket_id(self):
+        if self.ticket_id:
+            self.start_km = self.ticket_id.kilometros
+            self.fuel_start_liters = self.ticket_id.total_litros
 
     def action_create_fuel_control(self):
         """Crea o actualiza un registro en fuel.control asociado a este viaje y abre su formulario"""
@@ -589,9 +786,9 @@ class Viaje(models.Model):
             'destino_viaje': ', '.join(self.destination_line_ids.mapped('name')) if self.destination_line_ids else '',
             'start_km': self.start_km,
             'end_km': self.end_km,
+            'rendimiento_km_litro': self.rendimiento_km_litro,
             'fuel_start_liters': self.fuel_start_liters,
             'fuel_end_liters': self.fuel_end_liters,
-            'litros_estimados': self.litros_estimados,
             'fuel_load': self.fuel_load,
             'price_per_liter': self.price_per_liter,
             'description_fuel_load': self.description_fuel_load,
@@ -749,12 +946,38 @@ class Viaje(models.Model):
         2. Cambia el estado del viaje a 'en_transito'
         """
         self.ensure_one()
+        self.fecha_salida = fields.Datetime.now()
         self.estado_viaje = 'en_transito'
         return {
             'type': 'ir.actions.client',
             'tag': 'reload',
         }
+
+    def action_confirm_exit_table(self):
+        """
+        Confirma la salida del viaje.
+        
+        Este método:
+        1. Registra la fecha y hora de salida
+        2. Cambia el estado del viaje a 'en_transito'
+        """
+        self.ensure_one()
+        self.fecha_salida = fields.Datetime.now()
+        return {
+            'name': 'Registrar llegada de vehículo',
+            'type': 'ir.actions.act_window',
+            'res_model': 'viaje.flotilla.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_vehiculo_id': self.vehiculo_id.id if hasattr(self, 'vehiculo_id') else False,
+                'default_viaje_id': self.id,
+                'default_destino': self.farthest_destination.name or '',
+                'default_chofer': self.chofer_id.name or '',
+            }
+        }
     
+
     def action_confirm_arrival(self):
         """
         Confirma la llegada del viaje.
@@ -764,11 +987,36 @@ class Viaje(models.Model):
         2. Cambia el estado del viaje a 'finalizado'
         """
         self.ensure_one()
+        self.fecha_llegada = fields.Datetime.now()
         self.estado_viaje = 'finalizado'
         return {
             'type': 'ir.actions.client',
             'tag': 'reload',
         }
+
+
+    
+    def action_confirm_arrival_table(self):
+        """
+        Confirma la llegada del viaje y abre el wizard de registro.
+        """
+        self.ensure_one()
+        self.fecha_llegada = fields.Datetime.now()
+        return {
+            'name': 'Registrar llegada de vehículo',
+            'type': 'ir.actions.act_window',
+            'res_model': 'viaje.flotilla.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_vehiculo_id': self.vehiculo_id.id if hasattr(self, 'vehiculo_id') else False,
+                'default_viaje_id': self.id,
+                'default_destino': self.farthest_destination.name or '',
+                'default_chofer': self.chofer_id.name or '',
+            }
+        }
+
+
     
         # Al precionar el boton action_close_travel se el estado del viaje cambia a cerrado 
     def action_close_travel(self):
@@ -1010,8 +1258,6 @@ class Viaje(models.Model):
                 self.incentive_line_ids.filtered(lambda line: not line.invoiced) or
                 self.product_line_ids.filtered(lambda line: not line.invoiced)):
                 self.estado_viaje = 'finalizado'
-            else:
-                self.estado_viaje = 'finalizado_total'
         ###############################################################################################
 
         return {
@@ -1105,8 +1351,6 @@ class Viaje(models.Model):
                 self.incentive_line_ids.filtered(lambda line: not line.invoiced) or
                 self.product_line_ids.filtered(lambda line: not line.invoiced)):
                 self.estado_viaje = 'finalizado'
-            else:
-                self.estado_viaje = 'finalizado_total'
         ###############################################################################################
 
         return {
@@ -1202,6 +1446,11 @@ class Viaje(models.Model):
         #d: d.billable and not d.invoiced
 
     def action_invoice_freight(self):
+        self.ensure_one()
+
+
+        """ if self.estado_viaje != 'finalizado_total':
+            raise UserError('No puede facturar el Flete hasta haberlo cerrado.') """
         
         # Diario de ventas relacionado con la compañía del viaje
         journal = self.env['account.journal'].search([
@@ -1223,7 +1472,7 @@ class Viaje(models.Model):
         Raises:
             UserError: Si no hay destinos facturables
         """
-        self.ensure_one()
+        
 
         journal = self.env['account.journal'].search([
             ('type', '=', 'sale'),
@@ -1242,6 +1491,7 @@ class Viaje(models.Model):
         for line in billable_destinations:
             invoice_lines.append((0, 0, {
                 'name': line.name,
+                'product_id': line.product_id.id,
                 'quantity': line.destination_amount,
                 'price_unit': line.destination_price,
                 'account_id': line.account_id.id,
@@ -1259,6 +1509,7 @@ class Viaje(models.Model):
             'currency_id': self.currency_id.id,
             'invoice_line_ids': invoice_lines,
             'x_viaje_vinculado': viaje_record.id,
+            'viaje_relacionado_directo_id': self.id,
             'peso': self.x_studio_peso_total_de_viaje,
             'total_quantity': self.x_studio_peso_total_de_viaje,
         })
@@ -1276,8 +1527,6 @@ class Viaje(models.Model):
                 self.incentive_line_ids.filtered(lambda line: not line.invoiced) or
                 self.product_line_ids.filtered(lambda line: not line.invoiced)):
                 self.estado_viaje = 'finalizado'
-            else:
-                self.estado_viaje = 'finalizado_total'
         ###############################################################################################
 
         return {
@@ -1365,9 +1614,10 @@ class Viaje(models.Model):
         invoice_lines = []
         for line in lines_to_invoice:
             invoice_lines.append((0, 0, {
+                'product_id': line.product_id.id,
                 'name': line.name,
                 'quantity': 1,
-                'account_id': line.account_id.id,
+                'account_id': line.account_incentive_id.id,
                 'price_unit': line.amount,
             }))
 
@@ -1384,7 +1634,6 @@ class Viaje(models.Model):
         lines_to_invoice.invoiced = True
         self.incentive_invoice_id = invoice.id
 
-
         ###############################################################################################
         #si el viaje esta en estado finalizado parcial o cerrado
         #verifica si hay lineas de gasto, destinos, incentivos o productos que no se haya facturado
@@ -1394,8 +1643,6 @@ class Viaje(models.Model):
                 self.incentive_line_ids.filtered(lambda line: not line.invoiced) or
                 self.product_line_ids.filtered(lambda line: not line.invoiced)):
                 self.estado_viaje = 'finalizado'
-            else:
-                self.estado_viaje = 'finalizado_total'
         ###############################################################################################
 
         #bloquea los campos de la linea de incentivo que se facturo
@@ -1411,3 +1658,116 @@ class Viaje(models.Model):
             'res_id': invoice.id,
             'target': 'current',
         }
+    
+
+    ###############################################################################################################
+    ## Facturación Descuento de Incentivos y Nota de credidto para factura flete
+    ###############################################################################################################
+    invoice_driver_discount_ids = fields.Many2one(
+        'account.move',
+        string='Facturas de Cliente Relacionada',
+        readonly=False,
+        tracking=True,
+        domain=[('move_type', '=', 'out_invoice'), ('state', '=', 'posted')]
+    )
+
+    def action_invoice_supplier_credit_notes(self):
+        self.ensure_one()
+
+        discount_lines = self.discount_incentive_line_ids.filtered(lambda l: not l.invoiced)
+        if not discount_lines:
+            raise UserError('No hay descuentos de incentivo pendientes de facturar.')
+
+        lines_credit = discount_lines.filtered(lambda l: l.credit_note_line and l.invoice_discount_incentive_ids)
+        credit_note = False
+        for factura in lines_credit.mapped('invoice_discount_incentive_ids'):
+            lines_for_factura = lines_credit.filtered(lambda l: l.invoice_discount_incentive_ids and l.invoice_discount_incentive_ids.id == factura.id)
+            if not lines_for_factura:
+                continue
+
+            credit_note_lines = []
+            for line in lines_for_factura:
+                account_id = (line.product_id.property_account_expense_id.id if line.product_id else False)
+                credit_note_lines.append((0, 0, {
+                    'name': line.name,
+                    'product_id': line.product_id.id if line.product_id else False,
+                    'quantity': line.product_qty or 1.0,
+                    'price_unit': line.price_unit,
+                    'account_id': account_id,
+                }))
+            credit_note = self.env['account.move'].create({
+                'move_type': 'in_refund',
+                'partner_id': factura.partner_id.id,
+                'invoice_date': factura.invoice_date or fields.Date.today(),
+                'date': factura.date or fields.Date.today(),
+                'currency_id': factura.currency_id.id,
+                'invoice_line_ids': credit_note_lines,
+                'x_viaje_vinculado': self.id,
+                'chofer': self.chofer_id.id,
+                'cedula': self.doc_chofer or '',
+                'journal_id': factura.journal_id.id,
+                'company_id': factura.company_id.id,
+                'reversed_entry_id': factura.id,
+                'narration': f'Viaje {self.name} - Nota de crédito proveedor',
+                'rate_usd': getattr(factura, 'rate_usd', 0.0),
+            })
+            lines_for_factura.write({'invoiced': True})
+
+        if credit_note:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'view_mode': 'form',
+                'res_id': credit_note.id,
+            }
+
+
+    def action_invoice_customer_credit_notes(self):
+        self.ensure_one()
+
+        discount_lines = self.discount_incentive_line_ids.filtered(lambda l: not l.invoiced)
+        if not discount_lines:
+            raise UserError('No hay descuentos de incentivo pendientes de facturar.')
+
+        lines_no_credit = discount_lines.filtered(lambda l: not l.credit_note_line)
+        factura_relacionada = self.invoice_driver_discount_ids
+        credit_note = False
+        if factura_relacionada and lines_no_credit:
+            lines_to_process = lines_no_credit.filtered(lambda l: not l.invoiced)
+            if lines_to_process:
+                credit_note_lines = []
+                for line in lines_to_process:
+                    account_id = (line.product_id.property_account_income_id.id if line.product_id else False)
+                    credit_note_lines.append((0, 0, {
+                        'name': line.name,
+                        'product_id': line.product_id.id if line.product_id else False,
+                        'quantity': line.product_qty or 1.0,
+                        'price_unit': line.price_unit,
+                        'account_id': account_id,
+                    }))
+                credit_note = self.env['account.move'].create({
+                    'move_type': 'out_refund',
+                    'partner_id': factura_relacionada.partner_id.id,
+                    'invoice_date': factura_relacionada.invoice_date or fields.Date.today(),
+                    'date': factura_relacionada.date or fields.Date.today(),
+                    'currency_id': factura_relacionada.currency_id.id,
+                    'invoice_line_ids': credit_note_lines,
+                    'x_viaje_vinculado': self.id,
+                    'chofer': self.chofer_id.id,
+                    'cedula': self.doc_chofer or '',
+                    'journal_id': factura_relacionada.journal_id.id,
+                    'company_id': factura_relacionada.company_id.id,
+                    'reversed_entry_id': factura_relacionada.id,
+                    'narration': f'Viaje {self.name} - Nota de crédito cliente',
+                    'rate_usd': getattr(factura_relacionada, 'rate_usd', 0.0),
+                })
+                lines_to_process.write({'invoiced': True})
+
+        if credit_note:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'view_mode': 'form',
+                'res_id': credit_note.id,
+            }
+    ###############################################################################################################

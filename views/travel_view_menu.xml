@@ -6,7 +6,9 @@
         <field name="name">Viajes</field>
         <field name="res_model">gestion.viaje</field>
         <field name="view_mode">list,form</field>
-        <field name="view_id" ref="view_travel_list"/> 
+        <field name="view_id" ref="view_travel_list"/>
+        <field name="context">{'search_default_company_id': 0}</field>
+        <field name="domain">[]</field>
     </record>
 
     <!-- Acción para Crear Viaje -->
@@ -19,7 +21,7 @@
 
     <!-- Acción para Crear Viaje -->
     <record id="action_end_travel" model="ir.actions.act_window">
-        <field name="name">Despacho y Recepción</field>
+        <field name="name">Salida y Recepción Viajes</field>
         <field name="res_model">gestion.viaje</field>
         <field name="view_mode">kanban</field>
         <field name="target">current</field>
@@ -87,6 +89,16 @@
         </field>
     </record>
 
+
+    <record id="action_ticket_recarga" model="ir.actions.act_window">
+        <field name="name">Tickets de Recarga de Combustible</field>
+        <field name="res_model">ticket.recarga</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p>Gestione los tickets de recarga de combustible aquí.</p>
+        </field>
+    </record>
+
     <!-- Acción para Puntos de Destino -->
     <!-- <record id="action_point_delivery" model="ir.actions.act_window">
         <field name="name">Puntos de Destino</field>
@@ -99,6 +111,8 @@
 
     <!-- Menú raíz -->
     <menuitem id="menu_travel_root" name="Viajes" sequence="10" web_icon="travels_management,static/description/icon.png"/>
+
+    <menuitem id="menu_recepcion_vehiculo" name="Gestión de Tránsito" sequence="10" web_icon="travels_management,static/description/camiones.png"/>
 
     <!-- Menú secundarios -->
 
@@ -126,8 +140,8 @@
               parent="menu_travel" action="action_create_travel" sequence="20"/>
     <menuitem id="menu_history_travel" name="Historial de Viajes"
               parent="menu_travel" action="action_travel" sequence="30"/>
-    <menuitem id="menu_end_travel" name="Despacho y Recepción"
-              parent="menu_travel" action="action_end_travel" sequence="40"/>
+    <menuitem id="menu_end_travel" name="Salida y Recepción de Viajes"
+              parent="menu_recepcion_vehiculo" action="action_end_travel" sequence="10"/>
 
 
 <!-- Nuevos submenús Ubicaciones -->
@@ -142,6 +156,8 @@
               parent="menu_fuel" action="action_create_fuel" sequence="20"/> -->
     <menuitem id="menu_fuel_records" name="Registros de Combustible y Kilometraje"
               parent="menu_fuel" action="action_fuel_records" sequence="30"/>
+    <menuitem id="menu_fuel_recharge" name="Recarga de Combustible"
+              parent="menu_fuel" action="action_ticket_recarga" sequence="30"/>
 
     <!-- Nuevos submenús Incentivos -->
     <menuitem id="menu_create_incentive" name="Crear Incentivo"

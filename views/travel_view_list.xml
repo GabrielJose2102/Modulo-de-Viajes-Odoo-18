@@ -10,6 +10,11 @@
                             type="object"
                             string="Recalcular Totales"
                             class="btn-primary"/>
+
+                    <button name="action_recalcular_estado_facturacion"
+                            type="object"
+                            string="Recalcular Estados de Facturación"
+                            class="btn-primary"/>
                 </header>
 
                 <field name="name"/>
@@ -27,7 +32,17 @@
                 <field name="km_distance_max"/>
                 <field name="fecha_salida" optional="hide"/>
                 <field name="fecha_llegada" optional="hide"/>
-                <field name="estado_viaje"/>
+                <field name="estado_viaje"
+                        widget="badge"
+                        decoration-info="estado_viaje == 'borrador'"
+                        decoration-warning="estado_viaje == 'verificar_combustible'"
+                        decoration-success="estado_viaje == 'en_transito' or estado_viaje == 'finalizado' or estado_viaje == 'finalizado_total'"
+                        decoration-danger="estado_viaje == 'cancelado'"
+                        decoration-primary="estado_viaje == 'finalizado_total'"/>
+                <field name="estado_facturacion"
+                       widget="badge"
+                       decoration-danger="estado_facturacion == 'facturado'"
+                       decoration-muted="estado_facturacion == 'por_facturar'"/>
                 <field name="fecha_creacion" readonly="1" optional="hide"/>
                 <field name="destination_total" readonly="1"></field>
                 <field name="expense_total" readonly="1"></field>
@@ -45,4 +60,15 @@
             </list>
         </field>
     </record>
+
+    <!-- <record id="gestion_viaje_filter_company" model="ir.ui.view">
+        <field name="name">gestion.viaje.filter.company</field>
+        <field name="model">gestion.viaje</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="company_id"/>
+                
+            </search>
+        </field>
+    </record> -->
 </odoo>

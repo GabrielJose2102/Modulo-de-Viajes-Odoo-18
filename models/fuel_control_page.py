@@ -19,6 +19,14 @@ class FuelControlPage(models.Model):
     fuel_load = fields.Float(string='Carga de Combustible')
     description_fuel_load = fields.Text(string='Descripción de la Carga de Combustible')
     price_per_liter = fields.Float(string='Precio por Litro')
+
+    company_id = fields.Many2one(
+        'res.company', 
+        string='Compañía', 
+        required=True, 
+        default=lambda self: self.env.company,
+        tracking=True
+    )
     
 
     fuel_id = fields.Many2one('gestion.viaje', string='Referencia del Viaje', required=True, ondelete='cascade')

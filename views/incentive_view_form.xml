@@ -19,6 +19,7 @@
                             <field name="km_max_incentive"/>
                             <field name="amount_incentive"/>
                             <field name="currency_id"/>
+                            <field name="company_id"/>
                         </group>
                     </group>
                     <notebook>

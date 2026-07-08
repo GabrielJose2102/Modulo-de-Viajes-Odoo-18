@@ -30,10 +30,18 @@ class FuelControl(models.Model):
     end_km = fields.Float(string='Kilómetros Finales')
     fuel_start_liters = fields.Float(string='Litros Iniciales')
     fuel_end_liters = fields.Float(string='Litros Finales')
-    litros_estimados = fields.Float(string='Litros Estimados')
+
+    litros_estimados = fields.Float(
+        string='Litros Estimados',
+        compute='_compute_litros_estimados',
+        store=True
+    )
+
     fuel_load = fields.Float(string='Carga de Combustible')
     price_per_liter = fields.Float(string='Precio por Litro')
     description_fuel_load = fields.Text(string='Descripción de Carga de Combustible')
+
+    rendimiento_km_litro = fields.Float(string='Rendimiento (km/litro)')
 
     fuel_consumption = fields.Float(string='Consumo de Combustible', compute='_compute_fuel_consumption', store=True)
     distance_traveled = fields.Float(string='Kilómetros Recorridos', compute='_compute_distance_traveled', store=True)
@@ -43,6 +51,14 @@ class FuelControl(models.Model):
         string='Diferencia de Consumo',
         compute='_compute_diferencia_consumo',
         store=True
+    )
+
+    company_id = fields.Many2one(
+        'res.company', 
+        string='Compañía', 
+        required=True, 
+        default=lambda self: self.env.company,
+        tracking=True
     )
 
     @api.depends('fuel_consumption', 'litros_estimados')
@@ -114,3 +130,14 @@ class FuelControl(models.Model):
                 record.total_fuel_cost = record.fuel_consumption * record.price_per_liter
             else:
                 record.total_fuel_cost = 0.0
+
+
+    # Metodo para calcular los litros estimados
+    @api.depends('distance_traveled', 'rendimiento_km_litro')
+    def _compute_litros_estimados(self):
+        for record in self:
+            if record.rendimiento_km_litro and record.distance_traveled:
+                record.litros_estimados = record.distance_traveled / record.rendimiento_km_litro
+            else:
+                record.litros_estimados = 0.0
+

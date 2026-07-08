@@ -6,6 +6,7 @@
     'category': 'Travel Management',
     'description': 'Gestión de viajes',
     'data': [
+        'security/gestion_viaje_rule.xml',
         'security/ir.model.access.csv',
         'report/report.xml',
         'report/reporte_viajes_lista.xml',
@@ -18,8 +19,12 @@
         'views/fuel_control_list.xml',
         'views/incentive_view_form.xml',
         'views/incentive_view_list.xml',
+        'views/recarga_combustible_views.xml',
         'views/travel_end.xml',
-        'views/travel_view_menu.xml',   
+        'views/travel_view_menu.xml', 
+        'views/viaje_flotilla_wizard_view.xml',
+        'views/fleet_arrival_log_views.xml',
+        
     ],
     'images': ['static/description/icon.png'],
     'installable': True,

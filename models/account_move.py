@@ -15,7 +15,13 @@ class AccountMove(models.Model):
     cedula = fields.Char(string='Cédula', related='x_viaje_vinculado.doc_chofer', readonly=True)
     tipo_factura = fields.Char(string='Tipo de Factura', readonly=True)
 
+    viaje_relacionado_directo_id = fields.Many2one('gestion.viaje', string='Viaje Relacionado Directo')
+    
+
     @api.onchange('travel_id')
     def _onchange_travel_id(self):
         for record in self:
             record.chofer = record.x_viaje_vinculado.chofer_id.id
+
+    
+   
